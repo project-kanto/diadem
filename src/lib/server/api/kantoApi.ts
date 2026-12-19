@@ -6,6 +6,7 @@ import type { GymData } from "@/lib/types/mapObjectData/gym";
 import type { NestData } from "@/lib/types/mapObjectData/nest";
 import type { PokemonData, PokemonRarity } from "@/lib/types/mapObjectData/pokemon";
 import type { PokestopData } from "@/lib/types/mapObjectData/pokestop";
+import { shinyTier } from "@/lib/utils/shinyTier";
 import { error } from "@sveltejs/kit";
 
 type KantoFeature = {
@@ -18,6 +19,7 @@ type KantoFeature = {
 	prestige?: number;
 	pokemon_id?: number;
 	shiny?: boolean;
+	shiny_tier?: number;
 	legendary?: boolean;
 	disguised_as?: number;
 	attack_iv?: number;
@@ -90,6 +92,7 @@ function mapKantoFeature(feature: KantoFeature, updated: number): MapData {
 		lon: feature.longitude
 	};
 	if (type === MapObjectType.POKEMON) {
+		const tier = shinyTier(feature);
 		const attack = feature.attack_iv;
 		const defense = feature.defense_iv;
 		const stamina = feature.stamina_iv;
@@ -101,6 +104,7 @@ function mapKantoFeature(feature: KantoFeature, updated: number): MapData {
 			...common,
 			pokemon_id: feature.pokemon_id ?? 0,
 			shiny: feature.shiny,
+			...(tier ? { shiny_tier: tier } : {}),
 			legendary: feature.legendary ?? [144, 145, 146, 150, 151].includes(feature.pokemon_id ?? 0),
 			display_pokemon_id: feature.disguised_as,
 			atk_iv: attack,

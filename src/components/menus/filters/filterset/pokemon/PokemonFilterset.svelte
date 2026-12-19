@@ -24,8 +24,11 @@
 	import { hasFeatureAnywhere } from "@/lib/services/user/checkPerm";
 	import { getUserDetails } from "@/lib/services/user/userDetails.svelte";
 	import { Features } from "@/lib/utils/features";
+	import { hasSeenShinyTier } from "@/lib/map/featuresGen.svelte";
+	import { mShinyTier } from "@/lib/services/ingameLocale";
 	import type { PokemonRarity } from "@/lib/types/mapObjectData/pokemon";
 
+	const shinyTierOptions = [undefined, 0, 1, 2] as const;
 	const rarityOptions: PokemonRarity[] = ["common", "uncommon", "rare", "ultra rare"];
 
 	function toggleRarity(filter: FiltersetPokemon, rarity: PokemonRarity) {
@@ -80,10 +83,13 @@
 						label={data.shiny === undefined
 							? m.any()
 							: data.shiny
-								? m.contest_shiny()
+								? mShinyTier(data.shinyTier ?? 0)
 								: m.contest_not_shiny()}
 						isEmpty={data.shiny === undefined}
-						onremove={() => delete data.shiny}
+						onremove={() => {
+							delete data.shiny;
+							delete data.shinyTier;
+						}}
 					/>
 					{#snippet page(thisData: FiltersetPokemon)}
 						<div class="grid grid-cols-3 gap-2">
@@ -94,6 +100,7 @@
 									onclick={() => {
 										if (shiny === undefined) delete thisData.shiny;
 										else thisData.shiny = shiny;
+										if (!shiny) delete thisData.shinyTier;
 									}}
 								>
 									{shiny === undefined
@@ -104,6 +111,23 @@
 								</Button>
 							{/each}
 						</div>
+						{#if thisData.shiny && (hasSeenShinyTier() || data.shinyTier !== undefined)}
+							<fieldset class="mt-4 grid grid-cols-2 gap-2">
+								<legend class="mb-2 font-semibold">{m.shiny_tier()}</legend>
+								{#each shinyTierOptions as tier}
+									<Button
+										variant={thisData.shinyTier === tier ? "secondary" : "outline"}
+										aria-pressed={thisData.shinyTier === tier}
+										onclick={() => {
+											if (tier === undefined) delete thisData.shinyTier;
+											else thisData.shinyTier = tier;
+										}}
+									>
+										{tier === undefined ? m.any() : mShinyTier(tier)}
+									</Button>
+								{/each}
+							</fieldset>
+						{/if}
 					{/snippet}
 				</Attribute>
 				<Attribute label={m.legendary_pokemon()}>

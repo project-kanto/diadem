@@ -3,6 +3,7 @@ import type { FiltersetPokemon, MinMax } from "@/lib/features/filters/filtersets
 import { isCurrentSelectedOverwrite } from "@/lib/mapObjects/currentSelectedState.svelte";
 import { getUserSettings } from "@/lib/services/userSettings.svelte";
 import type { PokemonData } from "@/lib/types/mapObjectData/pokemon";
+import { shinyTier } from "@/lib/utils/shinyTier";
 import { getBestRank, League } from "@/lib/utils/pokemonUtils";
 
 function inRange(value: number | null | undefined, range: MinMax): boolean {
@@ -23,6 +24,12 @@ function pokemonMatchesFilterset(data: PokemonData, filterset: FiltersetPokemon)
 	)
 		return false;
 	if (filterset.shiny !== undefined && Boolean(data.shiny) !== filterset.shiny) return false;
+	if (
+		filterset.shiny &&
+		filterset.shinyTier !== undefined &&
+		shinyTier(data) !== filterset.shinyTier
+	)
+		return false;
 	if (filterset.rarity && (!data.rarity || !filterset.rarity.includes(data.rarity))) return false;
 
 	if (filterset.iv && !inRange(data.iv, filterset.iv)) return false;

@@ -4,7 +4,7 @@ import { setFilterIcon } from "@/lib/features/filters/filtersetUtils.svelte";
 import { IconCategory } from "@/lib/features/filters/icons";
 import { makeAttributeRangeLabel } from "@/lib/features/filters/makeAttributeChipLabel";
 import * as m from "@/lib/paraglide/messages";
-import { mPokemon } from "@/lib/services/ingameLocale";
+import { mPokemon, mShinyTier } from "@/lib/services/ingameLocale";
 import { getPokemonSize, League } from "@/lib/utils/pokemonUtils";
 import { Features, type FeaturesKey } from "@/lib/utils/features";
 
@@ -58,7 +58,7 @@ export function generatePokemonFilterDetails(filter: FiltersetPokemon) {
 	if (filter.legendary !== undefined)
 		attributes.push(filter.legendary ? m.legendary_pokemon() : m.non_legendary_pokemon());
 	if (filter.shiny !== undefined)
-		attributes.push(filter.shiny ? m.contest_shiny() : m.contest_not_shiny());
+		attributes.push(filter.shiny ? mShinyTier(filter.shinyTier ?? 0) : m.contest_not_shiny());
 
 	if (!filter.pokemon) {
 		kind = m.pogo_pokemon();

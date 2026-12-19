@@ -1,3 +1,4 @@
+import { shinyTier, type ShinyTier } from "@/lib/utils/shinyTier";
 import * as m from "@/lib/paraglide/messages";
 import { getLocale } from "@/lib/paraglide/runtime";
 import { getMasterPokemon } from "@/lib/services/masterfile";
@@ -80,6 +81,12 @@ function mBasicId(
 	return localeString;
 }
 
+export function mShinyTier(tier: ShinyTier) {
+	if (tier === 1) return m.blue_shiny();
+	if (tier === 2) return m.exotic_shiny();
+	return m.contest_shiny();
+}
+
 /**
  * Get the full, localized name of a pokemon
  * @param data The Pokemon Data
@@ -91,6 +98,7 @@ export function mPokemon(data: {
 	alignment?: number | null | undefined;
 	bread_mode?: number | null | undefined;
 	shiny?: number | boolean | null | undefined;
+	shiny_tier?: ShinyTier;
 }) {
 	if (!data.pokemon_id) return m.unknown_pokemon();
 
@@ -107,8 +115,10 @@ export function mPokemon(data: {
 
 	if (!name) return m.unknown_pokemon();
 
-	// add sparkles if shiny
-	if (data.shiny) name += " ✨";
+	if (data.shiny) {
+		const tier = shinyTier(data);
+		name += tier ? ` (${mShinyTier(tier)})` : " ✨";
+	}
 
 	// form name
 	const masterPokemon = getMasterPokemon(data.pokemon_id, data.form, data.temp_evolution_id);

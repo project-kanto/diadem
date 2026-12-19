@@ -18,6 +18,7 @@
 	import { getIconItem, getIconPokemon } from "$lib/services/uicons.svelte";
 	import { getPokemonStats as getMasterPokemonStats, type PokemonStats } from "$lib/features/masterStats.svelte";
 	import type { PokemonData, PvpStats } from "$lib/types/mapObjectData/pokemon";
+	import { shinyBadge, shinyTier, starOutline, starPath } from "$lib/utils/shinyTier";
 	import { nameWithDisguise } from "$lib/utils/pokemonSource";
 	import { isPointInAllowedArea } from "$lib/services/user/checkPerm";
 	import { getUserDetails } from "$lib/services/user/userDetails.svelte";
@@ -171,8 +172,26 @@
 
 {#snippet image(d: MapData)}
 	{@const data = d as PokemonData}
-	<div class="size-14 shrink-0">
+	{@const badge = shinyBadge(shinyTier(data))}
+	<div class="size-14 shrink-0" class:relative={!!badge}>
 		<ImagePopup alt={mPokemon(data)} src={getIconPokemon(data)} class="size-14" />
+		{#if badge}
+			<svg
+				aria-hidden="true"
+				class="pointer-events-none absolute top-0 right-0"
+				width={badge.count * 16}
+				height="16"
+				viewBox="0 0 {badge.count * 24} 24"
+				fill={badge.color}
+				stroke={starOutline}
+				stroke-width="3"
+				stroke-linejoin="round"
+			>
+				{#each Array(badge.count) as _, i}
+					<path d={starPath} transform="translate({i * 24} 0)" />
+				{/each}
+			</svg>
+		{/if}
 	</div>
 {/snippet}
 

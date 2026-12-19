@@ -1,3 +1,4 @@
+import type { ShinyTier } from "@/lib/utils/shinyTier";
 import { resize } from "@/lib/services/assets";
 import type { Feature as GeojsonFeature, MultiPolygon, Point } from "geojson";
 
@@ -12,6 +13,7 @@ export type MapObjectIconProperties = {
 	type: FeatureTypes.ICON;
 	imageUrl: string;
 	legendary?: boolean;
+	shinyTier?: ShinyTier;
 	imageId: string;
 	imageSize: number;
 	selectedScale: number;
@@ -82,7 +84,9 @@ export function getIconFeature(
 	}
 
 	// fixes some warnings about types
-	const { imageOffset, ...rest } = properties;
+	const { imageOffset, shinyTier, ...rest } = properties;
+	const imageId = properties.imageId ?? properties.imageUrl;
+	const tier = !properties.isModifierBadge && !properties.isModifierUnderlay && shinyTier;
 	const hasOffset = !!imageOffset && (imageOffset[0] !== 0 || imageOffset[1] !== 0);
 
 	return {
@@ -95,7 +99,8 @@ export function getIconFeature(
 			...rest,
 			...(hasOffset ? { imageOffset } : {}),
 			imageUrl,
-			imageId: properties.imageId ?? properties.imageUrl,
+			imageId: tier ? `${imageId}/shiny-tier-${tier}` : imageId,
+			...(tier ? { shinyTier: tier } : {}),
 			dimmed: properties.dimmed ?? false,
 			type: FeatureTypes.ICON
 		},

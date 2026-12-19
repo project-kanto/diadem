@@ -7,6 +7,7 @@ import {
 import { updateMapObjectsGeoJson } from "@/lib/map/render/manageGeojson";
 import {
 	getCurrentSelectedData,
+	setCurrentSelectedData,
 	isCurrentSelectedOverwrite
 } from "@/lib/mapObjects/currentSelectedState.svelte.js";
 import { type MapObjectsStateType } from "@/lib/mapObjects/mapObjectsState.svelte.js";
@@ -22,9 +23,17 @@ import { getRenderer } from "@/lib/map/render/renderMapObjects";
 import { allMapObjectTypes, type MapData, MapObjectType } from "@/lib/mapObjects/mapObjectTypes";
 import { getUserSettings } from "@/lib/services/userSettings.svelte";
 import { currentTimestamp } from "@/lib/utils/currentTimestamp";
+import { shinyTier, type ShinyTier } from "@/lib/utils/shinyTier";
 import { circle } from "@turf/turf";
 
+let seenShinyTier = $state(false);
+
+export function hasSeenShinyTier() {
+	return seenShinyTier;
+}
+
 type FeatureEntry = {
+	shinyTier?: ShinyTier;
 	lat: number;
 	lon: number;
 	features: MapObjectFeature[];
@@ -161,7 +170,8 @@ export function updateFeatures(mapObjects: MapObjectsStateType) {
 	// TODO perf: when currentSelected is updated, only update what's needed and not the whole array
 	// TODO: when a gym is updated, it's not being shown on the map
 
-	const selectedMapId = getCurrentSelectedData()?.mapId ?? "";
+	const selection = getCurrentSelectedData();
+	const selectedMapId = selection?.mapId ?? "";
 	// const allCurrentMapIds = Object.keys(mapObjects);
 	// const allFeatureMapIds = flattenFeatures().map(f => f.properties.id)
 
@@ -171,7 +181,7 @@ export function updateFeatures(mapObjects: MapObjectsStateType) {
 		const thisFeatures = features[type];
 		for (const [existingId, entry] of Object.entries(thisFeatures)) {
 			const obj = mapObjects[existingId];
-			// invalidate objects that changed positions and have expired
+			// Rebuild expired, moved or re-tiered objects, even when the map ID is unchanged.
 			if (
 				entry.features.find(
 					(feature) =>
@@ -181,7 +191,8 @@ export function updateFeatures(mapObjects: MapObjectsStateType) {
 				) ||
 				!obj ||
 				entry.lon !== obj.lon ||
-				entry.lat !== obj.lat
+				entry.lat !== obj.lat ||
+				(obj.type === MapObjectType.POKEMON && (entry.shinyTier ?? 0) !== shinyTier(obj))
 			) {
 				selectedFeatures = selectedFeatures.filter((feature) => !entry.features.includes(feature));
 				delete features[type][existingId];
@@ -207,12 +218,26 @@ export function updateFeatures(mapObjects: MapObjectsStateType) {
 		const radiusFeature = getActionRadiusFeature(obj.type, obj.mapId, [obj.lon, obj.lat]);
 		if (radiusFeature) subFeatures.unshift(radiusFeature);
 
+		const tier = obj.type === MapObjectType.POKEMON ? shinyTier(obj) : 0;
+		if (tier) seenShinyTier = true;
 		features[obj.type][obj.mapId] = {
+			...(tier ? { shinyTier: tier } : {}),
 			lat: obj.lat,
 			lon: obj.lon,
 			features: subFeatures
 		};
 		if (isSelected) selectedFeatures = [...selectedFeatures, ...subFeatures];
 	}
-	updateMapObjectsGeoJson(getFlattenedFeatures());
+
+	// An open popup snapshots the selection. Refresh it on a tier change too.
+	const latest = mapObjects[selectedMapId];
+	if (
+		selection?.type === MapObjectType.POKEMON &&
+		latest?.type === MapObjectType.POKEMON &&
+		shinyTier(selection) !== shinyTier(latest)
+	) {
+		setCurrentSelectedData(latest, isCurrentSelectedOverwrite(selectedMapId));
+	} else {
+		updateMapObjectsGeoJson(getFlattenedFeatures());
+	}
 }
