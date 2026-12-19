@@ -39,7 +39,7 @@ describe("personal shiny tiers", () => {
 		expect(mShinyTier(0)).toBe("Shiny");
 		expect(mPokemon({ ...pokemon, shiny_tier: 1 })).toBe("Pikachu (Blue Shiny)");
 		expect(mPokemon({ ...pokemon, shiny_tier: 2 })).toBe("Pikachu (Exotic Shiny)");
-		expect(shinyBadge(1)).toEqual({ color: "#47b5ff", count: 2 });
-		expect(shinyBadge(2)).toEqual({ color: "#ffcf31", count: 3 });
+		expect(shinyBadge(1)).toEqual({ color: "#20f8f0", count: 2 });
+		expect(shinyBadge(2)).toEqual({ color: "#df0c46", count: 3 });
 	});
 });

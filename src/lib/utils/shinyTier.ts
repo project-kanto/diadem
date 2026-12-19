@@ -13,5 +13,5 @@ export const starOutline = "#101827";
 
 export function shinyBadge(tier: ShinyTier) {
 	if (!tier) return;
-	return tier === 1 ? { color: "#47b5ff", count: 2 } : { color: "#ffcf31", count: 3 };
+	return tier === 1 ? { color: "#20f8f0", count: 2 } : { color: "#df0c46", count: 3 };
 }
