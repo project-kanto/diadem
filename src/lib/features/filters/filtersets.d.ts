@@ -1,6 +1,7 @@
 import type { IconCategory } from "@/lib/features/filters/icons";
 import { m } from "@/lib/paraglide/messages";
 import type { RewardType } from "@/lib/utils/pokestopUtils";
+import type { ShinyTier } from "@/lib/utils/shinyTier";
 import type { PokemonRarity } from "@/lib/types/mapObjectData/pokemon";
 
 export type AnyFilterset =
@@ -69,6 +70,7 @@ type QuestReward = { id: string; amount?: number };
 
 export type FiltersetPokemon = BaseFilterset & {
 	shiny?: boolean;
+	shinyTier?: ShinyTier;
 	legendary?: boolean;
 	pokemon?: Pokemon[];
 	rarity?: PokemonRarity[];

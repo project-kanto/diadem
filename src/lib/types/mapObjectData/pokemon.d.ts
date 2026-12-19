@@ -1,3 +1,4 @@
+import type { ShinyTier } from "@/lib/utils/shinyTier";
 import type { MapObjectType } from "@/lib/mapObjects/mapObjectTypes";
 import { League } from "@/lib/utils/pokemonUtils";
 
@@ -27,6 +28,7 @@ export type PokemonVisual = {
 	gender?: number;
 	costume?: number;
 	shiny?: boolean;
+	shiny_tier?: ShinyTier;
 	legendary?: boolean;
 	temp_evolution_id?: number;
 	alignment?: number;

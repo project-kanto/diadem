@@ -63,6 +63,7 @@ export const FiltersetPokemonSchema = BaseFiltersetSchema.extend({
 	pokemon: z.array(PokemonSchema).optional(),
 	rarity: z.array(z.enum(["common", "uncommon", "rare", "ultra rare"])).optional(),
 	shiny: z.boolean().optional(),
+	shinyTier: z.literal([0, 1, 2]).optional(),
 	legendary: z.boolean().optional(),
 	iv: MinMaxSchema.optional(),
 	cp: MinMaxSchema.optional(),

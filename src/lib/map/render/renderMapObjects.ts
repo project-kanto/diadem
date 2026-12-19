@@ -52,6 +52,7 @@ import {
 	givesQuestBackground,
 	isIncidentInvasion
 } from "@/lib/utils/pokestopUtils";
+import { shinyTier } from "@/lib/utils/shinyTier";
 import { isLurePokemon } from "@/lib/utils/pokemonSource";
 import { getStationPokemon, isMaxBattleActive } from "@/lib/utils/stationUtils";
 import { cellToPolygon } from "@/lib/mapObjects/s2cells";
@@ -502,15 +503,12 @@ class PokemonRenderer extends MapObjectRenderer<PokemonData> {
 		if (data.expire_timestamp && data.expire_timestamp < timestamp) {
 			return [];
 		}
-		const features = this.renderVisualModifiers(
-			data,
-			data.id,
-			matchPokemonFilterset(data),
-			this.getBasicProps(data, selectedScale, {
-				expires: data.expire_timestamp,
-				legendary: data.legendary ?? [144, 145, 146, 150, 151].includes(data.pokemon_id)
-			})
-		);
+		const props = this.getBasicProps(data, selectedScale, {
+			expires: data.expire_timestamp,
+			legendary: data.legendary ?? [144, 145, 146, 150, 151].includes(data.pokemon_id)
+		});
+		props.shinyTier = shinyTier(data);
+		const features = this.renderVisualModifiers(data, data.id, matchPokemonFilterset(data), props);
 		if (isLurePokemon(data)) {
 			features.push(
 				getCircleFeature(data.mapId + "-lure-circle", [data.lon, data.lat], {

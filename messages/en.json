@@ -695,5 +695,8 @@
 	"scanner_sign_in": "Sign in with Discord",
 	"scanner_radius": "{distance} radius",
 	"legendary_pokemon": "Legendary Pokémon",
-	"non_legendary_pokemon": "Non-legendary Pokémon"
+	"non_legendary_pokemon": "Non-legendary Pokémon",
+	"blue_shiny": "Blue Shiny",
+	"exotic_shiny": "Exotic Shiny",
+	"shiny_tier": "Shiny tier"
 }

@@ -350,3 +350,43 @@ it("shows what a Ditto is disguised as", async () => {
 	expect(shown).toContain(16);
 	expect(shown).toContain(undefined);
 });
+
+it("keeps personal scan URLs and untiered shapes, mapping higher tiers on wild, lure and detail results", async () => {
+	const urls: string[] = [];
+	const fetchSpy: typeof fetch = async (input) => {
+		const url = new URL(String(input));
+		urls.push(url.pathname + url.search);
+		const pokemon = { kind: "pokemon", latitude: 1, longitude: 2, pokemon_id: 25 };
+		const exotic = { ...pokemon, id: "lure", source: "lure", shiny: true, shiny_tier: 2 };
+		return Response.json({
+			updated_at: "2026-09-09T00:00:00Z",
+			feature: exotic,
+			features: url.pathname.endsWith("/lure-spawns")
+				? [exotic]
+				: [
+						{ ...pokemon, id: "normal", shiny: false },
+						{ ...pokemon, id: "shiny", shiny: true },
+						{ ...pokemon, id: "invalid", shiny: true, shiny_tier: 3 },
+						{ ...pokemon, id: "blue", shiny: true, shiny_tier: 1 }
+					]
+		});
+	};
+	const { data } = await queryKantoMapObjects(
+		MapObjectType.POKEMON,
+		{ minLat: 1, minLon: 2, maxLat: 3, maxLon: 4 },
+		100,
+		fetchSpy,
+		"test"
+	);
+	for (const item of data.slice(0, 3)) expect(item).not.toHaveProperty("shiny_tier");
+	expect(data[3]).toMatchObject({ id: "blue", shiny_tier: 1 });
+	expect(data[4]).toMatchObject({ id: "lure", shiny_tier: 2 });
+	expect(await queryKantoMapObject(MapObjectType.POKEMON, "lure", fetchSpy, "test")).toEqual(
+		data[4]
+	);
+	expect(urls).toEqual([
+		"/map/api/map/v1/features?south=1&west=2&north=3&east=4&pokemon=1&personal=1",
+		"/map/api/map/v1/lure-spawns?south=1&west=2&north=3&east=4&personal=1",
+		"/map/api/map/v1/features/lure?personal=1"
+	]);
+});
